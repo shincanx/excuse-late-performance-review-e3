@@ -7,23 +7,21 @@ inside $MAKEFUN_OUTPUT_DIR (falling back to /output).
 """
 
 import os
-from pathlib import Path
 
 # The joke: he was ready to leave, but the mirror demanded a formal
 # workplace ritual first — punctuality defeated by his own reflection.
 EXCUSE = "I left on time, but my reflection insisted on a performance review before we could go."
 
 
-def resolve_output_dir() -> Path:
-    """Return the grader-provided output directory, else /output."""
-    return Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-
-
 def main() -> None:
-    output_dir = resolve_output_dir()
-    output_dir.mkdir(parents=True, exist_ok=True)
-    entry_path = output_dir / "entry.txt"
-    entry_path.write_text(EXCUSE + "\n", encoding="utf-8")
+    try:
+        entry_path = os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt")
+        os.makedirs(os.environ["MAKEFUN_OUTPUT_DIR"], exist_ok=True)
+    except KeyError:
+        entry_path = "/output/entry.txt"
+        os.makedirs("/output", exist_ok=True)
+    with open(entry_path, "w", encoding="utf-8") as f:
+        f.write(EXCUSE + "\n")
 
 
 if __name__ == "__main__":
